@@ -4,7 +4,7 @@ Ce niveau a une base de données : PostgreSQL en développement et dans le job `
 
 ## La table `note`
 
-Une seule table métier, créée par la migration [migrations/Version20261113114813.php](../migrations/Version20261113114813.php) à partir de l'entité [src/Entity/Note.php](../src/Entity/Note.php).
+Une seule table métier, créée par la migration [src/Migrations/Version20261113114813.php](../src/Migrations/Version20261113114813.php) à partir de l'entité [src/Entity/Note.php](../src/Entity/Note.php).
 
 ```mermaid
 erDiagram

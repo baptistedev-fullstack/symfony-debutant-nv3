@@ -29,7 +29,7 @@ Le prix : une couche de plus à comprendre. Quand une page est lente ou qu'une e
 - [src/Entity/Note.php](../../src/Entity/Note.php) : l'entité et son mapping.
 - [src/Repository/NoteRepository.php](../../src/Repository/NoteRepository.php) : son dépôt, généré en même temps.
 - [config/packages/doctrine.yaml](../../config/packages/doctrine.yaml) : où Doctrine cherche les entités, et comment il nomme les colonnes.
-- [migrations/Version20261113114813.php](../../migrations/Version20261113114813.php) : la table que ce mapping a produite sur PostgreSQL.
+- [src/Migrations/Version20261113114813.php](../../src/Migrations/Version20261113114813.php) : la table que ce mapping a produite sur PostgreSQL.
 - [tests/Repository/NoteRepositoryTest.php](../../tests/Repository/NoteRepositoryTest.php) : la preuve que les dates se remplissent seules.
 
 ## Comment lire ce code
@@ -112,13 +112,13 @@ Dans [config/packages/doctrine.yaml](../../config/packages/doctrine.yaml), écri
 ```yaml
 mappings:
     App:
-        type: attribute
-        is_bundle: false
         dir: '%kernel.project_dir%/src/Entity'
         prefix: 'App\Entity'
 ```
 
 Toute classe de `src/Entity/` portant `#[ORM\Entity]` est une entité, lue par ses attributs. Il n'y a rien à déclarer ailleurs.
+
+Symfony 8.2 sait même trouver les entités sans ce bloc : si l'on retire `auto_mapping` et `mappings`, DoctrineBundle enregistre toute classe de `src/` portant `#[ORM\Entity]`. La recette écrit encore le bloc, et ce projet le garde tel qu'elle l'a généré.
 
 ### Les rappels `PrePersist` et `PreUpdate`
 
@@ -163,7 +163,7 @@ Les attributs `#[Assert\...]` posés sur `title` et `content` ne sont pas du map
 composer require symfony/orm-pack
 ```
 
-Installe Doctrine : l'ORM, le bundle qui l'intègre à Symfony et les migrations. La recette Flex crée `config/packages/doctrine.yaml`, `config/packages/doctrine_migrations.yaml`, le dossier `migrations/`, la variable `DATABASE_URL` de `.env` et le service `database` de `compose.yaml`.
+Installe Doctrine : l'ORM, le bundle qui l'intègre à Symfony et les migrations. La recette Flex crée `config/packages/doctrine.yaml`, `config/packages/doctrine_migrations.yaml`, le dossier `src/Migrations/`, la variable `DATABASE_URL` de `.env` et le service `database` de `compose.yaml`.
 
 ```bash
 php bin/console make:entity --help

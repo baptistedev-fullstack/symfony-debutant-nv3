@@ -159,7 +159,7 @@ Un message flash est rangé dans la **session**, une petite mémoire que le serv
 
 `app.flashes('success')` renvoie les messages de ce type, et les retire de la session. Les deux types ont chacun leur rôle d'accessibilité : `role="status"` pour une information, `role="alert"` pour une erreur, qu'un lecteur d'écran annonce tout de suite. Les tests s'en servent comme sélecteur : `assertSelectorTextContains('[role="status"]', 'Note créée.')`.
 
-La session est activée dans [config/packages/framework.yaml](../../config/packages/framework.yaml) par `session: true`. Comme le dit le commentaire du fichier, elle ne démarre que si on y lit ou écrit quelque chose : un visiteur qui ne fait que lire la liste n'en a pas. En test, `storage_factory_id: session.storage.factory.mock_file` la range dans des fichiers, sans démarrer de vraie session PHP.
+La session est activée dans [config/packages/framework.yaml](../../config/packages/framework.yaml) par la clé `session:`. Comme le dit le commentaire du fichier, elle ne démarre que si on y lit ou écrit quelque chose : un visiteur qui ne fait que lire la liste n'en a pas. En test, Symfony la range dans des fichiers, sans démarrer de vraie session PHP : c'est la valeur par défaut quand `framework.test` est actif.
 
 ### La redirection de `/` sans code
 
@@ -220,7 +220,7 @@ composer require form security-csrf
 composer require form security-csrf
 ```
 
-Installe les deux composants. La recette de `security-csrf` crée [config/packages/csrf.yaml](../../config/packages/csrf.yaml), expliqué dans [la fiche 6](06-validation-et-csrf.md).
+Installe les deux composants. Leurs recettes créent [config/packages/form.yaml](../../config/packages/form.yaml) et [config/packages/csrf_protection.yaml](../../config/packages/csrf_protection.yaml), expliqués dans [la fiche 6](06-validation-et-csrf.md).
 
 ```bash
 php bin/console debug:router

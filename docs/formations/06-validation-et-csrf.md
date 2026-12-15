@@ -21,7 +21,7 @@ Tout ce qui arrive du navigateur peut être faux, par erreur ou par malveillance
 - [src/Entity/Note.php](../../src/Entity/Note.php) : les quatre contraintes et leurs messages.
 - [src/Controller/NoteController.php](../../src/Controller/NoteController.php) : `isValid()` et `isCsrfTokenValid()`.
 - [src/Form/NoteType.php](../../src/Form/NoteType.php) : le message, en français, d'un jeton CSRF refusé.
-- [config/packages/csrf.yaml](../../config/packages/csrf.yaml) : la protection CSRF du formulaire.
+- [config/packages/form.yaml](../../config/packages/form.yaml) : la protection CSRF du formulaire.
 - [config/packages/validator.yaml](../../config/packages/validator.yaml) : la configuration du Validator, laissée telle que la recette l'a écrite.
 - [templates/note/_delete_form.html.twig](../../templates/note/_delete_form.html.twig) : le jeton de suppression.
 - [templates/note/show.html.twig](../../templates/note/show.html.twig) et [templates/note/index.html.twig](../../templates/note/index.html.twig) : l'échappement et `nl2br`.
@@ -123,7 +123,7 @@ Le formulaire de note contient un champ caché, ajouté par le composant Form :
 <input type="hidden" id="note__token" name="note[_token]" data-controller="csrf-protection" value="csrf-token" />
 ```
 
-La valeur, `csrf-token`, est la même pour tout le monde : ce n'est pas un secret. Elle vient de [config/packages/csrf.yaml](../../config/packages/csrf.yaml), créé par la recette de `security-csrf` :
+La valeur, `csrf-token`, est la même pour tout le monde : ce n'est pas un secret. Elle vient de [config/packages/form.yaml](../../config/packages/form.yaml), créé par la recette de `symfony/form` :
 
 ```yaml
 framework:
@@ -134,9 +134,9 @@ framework:
     csrf_protection:
         stateless_token_ids:
             - submit
-            - authenticate
-            - logout
 ```
+
+[config/packages/csrf_protection.yaml](../../config/packages/csrf_protection.yaml), créé par `security-csrf`, complète la liste avec `authenticate`, `logout` et `switch_user`, les jetons de la connexion. Ce projet n'en a pas : ils serviront au palier Junior. Symfony additionne les deux listes.
 
 Les formulaires utilisent le jeton nommé `submit`, et ce jeton est **sans état** (_stateless_) : rien n'est gardé en session. À la réception, Symfony vérifie autre chose : les en-têtes que le navigateur ajoute lui-même et qu'une page piégée ne peut pas falsifier, `Sec-Fetch-Site`, `Origin` ou `Referer`. Ils doivent désigner le site lui-même.
 
@@ -224,7 +224,7 @@ composer require symfony/validator
 composer require form security-csrf
 ```
 
-Installent le Validator, puis Form et la protection CSRF. Les recettes créent [config/packages/validator.yaml](../../config/packages/validator.yaml) et [config/packages/csrf.yaml](../../config/packages/csrf.yaml).
+Installent le Validator, puis Form et la protection CSRF. Les recettes créent [config/packages/validator.yaml](../../config/packages/validator.yaml), [config/packages/form.yaml](../../config/packages/form.yaml) et [config/packages/csrf_protection.yaml](../../config/packages/csrf_protection.yaml).
 
 ```bash
 php bin/console debug:validator 'App\Entity\Note'
