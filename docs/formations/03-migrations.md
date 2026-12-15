@@ -4,7 +4,7 @@
 
 Une **migration** est une classe PHP qui fait passer la base d'un état à un autre : créer une table, ajouter une colonne, en renommer une. Elle a deux méthodes : `up()`, pour avancer, et `down()`, pour revenir en arrière.
 
-Les migrations sont versionnées avec le code, dans le dossier `migrations/`. Chaque base garde la liste de celles qu'elle a déjà jouées, dans la table `doctrine_migration_versions`.
+Les migrations sont versionnées avec le code, dans le dossier `src/Migrations/`. Chaque base garde la liste de celles qu'elle a déjà jouées, dans la table `doctrine_migration_versions`.
 
 ## Pourquoi ça existe
 
@@ -17,7 +17,7 @@ Une migration répond à ces deux besoins :
 
 ## Où le voir dans ce projet
 
-- [migrations/Version20261113114813.php](../../migrations/Version20261113114813.php) : la seule migration, qui crée la table `note`.
+- [src/Migrations/Version20261113114813.php](../../src/Migrations/Version20261113114813.php) : la seule migration, qui crée la table `note`.
 - [config/packages/doctrine_migrations.yaml](../../config/packages/doctrine_migrations.yaml) : où sont les migrations.
 - [src/Entity/Note.php](../../src/Entity/Note.php) : l'entité dont elle est tirée.
 - [.github/workflows/ci.yml](../../.github/workflows/ci.yml) : le job `docker`, qui la joue sur un PostgreSQL neuf à chaque changement.
@@ -26,7 +26,7 @@ Une migration répond à ces deux besoins :
 
 ### Le fichier généré
 
-Ouvrez [migrations/Version20261113114813.php](../../migrations/Version20261113114813.php).
+Ouvrez [src/Migrations/Version20261113114813.php](../../src/Migrations/Version20261113114813.php).
 
 ```php
 final class Version20261113114813 extends AbstractMigration
@@ -63,11 +63,24 @@ Dans [config/packages/doctrine_migrations.yaml](../../config/packages/doctrine_m
 
 ```yaml
 doctrine_migrations:
+    enable_service_migrations: true
     migrations_paths:
-        'DoctrineMigrations': '%kernel.project_dir%/migrations'
+        'App\Migrations': '%kernel.project_dir%/src/Migrations'
 ```
 
-Les classes du dossier `migrations/` ont l'espace de noms `DoctrineMigrations`, et non `App\...`. Ce n'est pas un oubli : comme le dit le commentaire du fichier, elles ne doivent pas être chargées comme le reste de l'application. Symfony ne les prend pas pour des services ; seul Doctrine Migrations les lit, quand on le lui demande.
+Les migrations ont l'espace de noms `App\Migrations`, comme le reste de l'application. `enable_service_migrations: true` en fait des **services** : une migration peut recevoir une dépendance dans son constructeur, par exemple pour calculer une donnée. Celle de ce projet n'en a pas besoin.
+
+Avant la 8.2, la recette rangeait les migrations dans `migrations/`, avec l'espace de noms `DoctrineMigrations`. Ce projet a suivi le changement, et c'est un piège : `doctrine_migration_versions` retient le **nom complet de la classe**. Pour une base qui avait joué `DoctrineMigrations\Version20261113114813`, la classe `App\Migrations\Version20261113114813` est inconnue. `migrate` rejouerait donc le `CREATE TABLE`, et échouerait parce que la table existe déjà. Si votre base date d'avant la mise à jour, deux solutions :
+
+- en repartir de zéro avec `docker compose down -v`, qui **efface vos notes** ;
+- dire à Doctrine que la migration est déjà jouée, sans l'exécuter, puis oublier l'ancien nom :
+
+```bash
+symfony console doctrine:migrations:version 'App\Migrations\Version20261113114813' --add --no-interaction
+symfony console doctrine:migrations:version 'DoctrineMigrations\Version20261113114813' --delete --no-interaction
+```
+
+La même prudence vaut pour tout renommage d'une migration déjà jouée.
 
 ### Le cycle de travail
 
@@ -84,13 +97,13 @@ Les commandes sont détaillées plus bas.
 
 ### Savoir où en est une base
 
-Doctrine Migrations compare les fichiers de `migrations/` à la table `doctrine_migration_versions` de la base.
+Doctrine Migrations compare les fichiers de `src/Migrations/` à la table `doctrine_migration_versions` de la base.
 
 `doctrine:migrations:status` résume la situation. Sur une base neuve :
 
 ```text
 |                      | Current              | 0                                                                      |
-|                      | Latest               | DoctrineMigrations\Version20261113114813                               |
+|                      | Latest               | App\Migrations\Version20261113114813                               |
 | Migrations           | Executed             | 0                                                                      |
 |                      | Executed Unavailable | 0                                                                      |
 |                      | New                  | 1                                                                      |
@@ -107,7 +120,7 @@ Une migration est disponible (`New`), aucune n'a été jouée (`Executed`).
 Après `doctrine:migrations:migrate` :
 
 ```text
- [OK] Successfully migrated to version: DoctrineMigrations\Version20261113114813
+ [OK] Successfully migrated to version: App\Migrations\Version20261113114813
 ```
 
 ```text

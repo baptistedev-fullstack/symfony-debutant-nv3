@@ -8,7 +8,6 @@ Debutant-Nv3/
 ├── bin/                  Exécutables du projet
 ├── config/               Configuration de Symfony
 ├── docs/                 Documentation de formation
-├── migrations/           Migrations de la base de données
 ├── public/               Seul dossier exposé au web
 ├── src/                  Code PHP de l'application
 ├── templates/            Templates Twig
@@ -36,6 +35,7 @@ Debutant-Nv3/
 | [.env.test](../.env.test) | Les variables de `test` | Recette |
 | [.gitignore](../.gitignore) | Ce que Git ne suit pas | Recette, puis complété |
 | [.editorconfig](../.editorconfig) | Le format des fichiers pour les éditeurs | Recette |
+| [.symfony.local.yaml](../.symfony.local.yaml) | Les réglages du serveur local du Symfony CLI | Recette |
 | [phpunit.dist.xml](../phpunit.dist.xml) | La configuration de PHPUnit, dont la base SQLite des tests | Recette, puis complété |
 
 Les fichiers `.env.local`, `.env.local.php` et `.env.*.local` sont personnels : ils sont ignorés par Git et absents de l'image, mais visibles du conteneur lancé (voir [docker.md](docker.md)). Le projet n'en a pas besoin. Un fichier `phpunit.xml` à la racine, lui aussi ignoré, remplacerait `phpunit.dist.xml` sur votre machine : [la fiche sur les tests](formations/07-tests-avec-base-de-donnees.md) s'en sert pour une expérience. `.DS_Store` est un fichier technique de macOS, ignoré.
@@ -65,12 +65,13 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 | [services.yaml](../config/services.yaml) | La déclaration des classes de `src/` comme services | Recette |
 | [preload.php](../config/preload.php) | Une optimisation de `prod`, inutilisée ici | Recette |
 | [reference.php](../config/reference.php) | La description des options, à ne pas modifier | Généré |
+| [schema.json](../config/schema.json) | La même description pour les éditeurs : elle active l'autocomplétion des fichiers YAML | Généré |
 | [packages/cache.yaml](../config/packages/cache.yaml) | Le cache applicatif, sans réglage actif | Recette |
-| [packages/csrf.yaml](../config/packages/csrf.yaml) | La protection CSRF sans état des formulaires | Recette |
+| [packages/csrf_protection.yaml](../config/packages/csrf_protection.yaml) | Les jetons CSRF sans état de la connexion, inutilisés ici | Recette |
 | [packages/doctrine.yaml](../config/packages/doctrine.yaml) | La connexion, le mapping des entités et le suffixe `_test` | Recette |
 | [packages/doctrine_migrations.yaml](../config/packages/doctrine_migrations.yaml) | Le dossier des migrations | Recette |
+| [packages/form.yaml](../config/packages/form.yaml) | La protection CSRF sans état des formulaires | Recette |
 | [packages/framework.yaml](../config/packages/framework.yaml) | Le secret, la session et le mode test | Recette |
-| [packages/property_info.yaml](../config/packages/property_info.yaml) | La lecture des types de propriétés, arrivée avec Form | Recette |
 | [packages/routing.yaml](../config/packages/routing.yaml) | Les réglages du routeur | Recette |
 | [packages/twig.yaml](../config/packages/twig.yaml) | Les réglages de Twig, dont `strict_variables` sous `when@test` | Recette |
 | [packages/validator.yaml](../config/packages/validator.yaml) | Les réglages du Validator | Recette |
@@ -93,13 +94,6 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 | [formations/06-validation-et-csrf.md](formations/06-validation-et-csrf.md) | La validation, le CSRF et l'échappement |
 | [formations/07-tests-avec-base-de-donnees.md](formations/07-tests-avec-base-de-donnees.md) | Les tests avec une base de données |
 
-## `migrations/`
-
-| Fichier | Rôle | Origine |
-|---|---|---|
-| [Version20261113114813.php](../migrations/Version20261113114813.php) | La création de la table `note` | `make:migration` |
-| [.gitignore](../migrations/.gitignore) | Un fichier vide, qui fait exister le dossier dans Git avant la première migration | Recette |
-
 ## `public/`
 
 | Fichier | Rôle | Origine |
@@ -115,8 +109,9 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 | [Controller/NoteController.php](../src/Controller/NoteController.php) | Les cinq actions du CRUD | `make:crud`, puis modifié |
 | [Entity/Note.php](../src/Entity/Note.php) | L'entité, son mapping, ses contraintes et ses rappels | `make:entity`, puis complété |
 | [Form/NoteType.php](../src/Form/NoteType.php) | Le formulaire d'une note | `make:crud`, puis modifié |
+| [Migrations/Version20261113114813.php](../src/Migrations/Version20261113114813.php) | La création de la table `note` | `make:migration` |
 | [Repository/NoteRepository.php](../src/Repository/NoteRepository.php) | Le dépôt, avec `findAllNewestFirst()` | `make:entity`, puis complété |
-| [Controller/.gitignore](../src/Controller/.gitignore), [Entity/.gitignore](../src/Entity/.gitignore), [Repository/.gitignore](../src/Repository/.gitignore) | Des fichiers vides, qui font exister les dossiers dans Git | Recette |
+| [Controller/.gitignore](../src/Controller/.gitignore), [Entity/.gitignore](../src/Entity/.gitignore), [Migrations/.gitignore](../src/Migrations/.gitignore), [Repository/.gitignore](../src/Repository/.gitignore) | Des fichiers vides, qui font exister les dossiers dans Git | Recette |
 
 ## `templates/`
 
