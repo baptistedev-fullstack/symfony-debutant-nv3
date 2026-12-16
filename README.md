@@ -19,7 +19,7 @@ docker compose up -d --build --wait
 docker compose exec app php bin/console doctrine:migrations:migrate
 ```
 
-La première commande construit l'image et démarre deux conteneurs : `app`, le site, et `database`, PostgreSQL 16. `--wait` attend que la base soit prête. La seconde crée la table `note` ; elle demande une confirmation, à laquelle on répond `yes`.
+La première commande construit l'image et démarre deux conteneurs : `app`, le site, et `database`, PostgreSQL 16. `--wait` attend que les deux soient prêts, ce qui prend une trentaine de secondes une fois l'image construite. La seconde crée la table `note` ; elle demande une confirmation, à laquelle on répond `yes`.
 
 Ouvrez ensuite <http://localhost:8080>, qui redirige vers la liste des notes. Le site et la base ne sont accessibles que depuis votre machine. Juste après le démarrage, la première réponse peut échouer ou demander quelques secondes : [docs/docker.md](docs/docker.md) explique pourquoi.
 
@@ -85,7 +85,7 @@ Elles sont assumées à ce niveau :
 ## Navigation dans le parcours
 
 - Niveau précédent : [symfony-debutant-nv2](https://github.com/baptistedev-fullstack/symfony-debutant-nv2).
-- Niveau suivant : [symfony-debutant-nv4](https://github.com/baptistedev-fullstack/symfony-debutant-nv4) (à venir).
+- Niveau suivant : [symfony-debutant-nv4](https://github.com/baptistedev-fullstack/symfony-debutant-nv4).
 
 ## Licence
 

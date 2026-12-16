@@ -336,7 +336,9 @@ Il y a une seconde raison : un code qui reste en mémoire doit être rechargé o
 
 ## Pourquoi la page peut répondre vide au démarrage
 
-`--wait` attend le healthcheck de `database`. Le service `app`, lui, n'a pas de healthcheck : `--wait` le considère prêt dès que son conteneur tourne, pas quand FrankenPHP écoute. Juste après le démarrage, un premier appel peut donc donner ceci :
+`--wait` attend le healthcheck des deux services. Celui de `database` est dans [compose.yaml](../compose.yaml). Celui de `app` vient de l'image `dunglas/frankenphp` : il interroge le port d'administration du serveur, pas le site. Docker attend 30 secondes avant son premier essai, d'où la trentaine de secondes que prend `--wait`.
+
+Sans `--wait`, un appel lancé juste après le démarrage peut donner ceci :
 
 ```text
 curl: (52) Empty reply from server
@@ -344,7 +346,7 @@ curl: (52) Empty reply from server
 
 Ce n'est pas un bug du site. Docker publie déjà le port, donc la connexion est acceptée, puis elle se ferme sans réponse, car FrankenPHP n'écoute pas encore dans le conteneur. Quelques instants plus tard, tout fonctionne.
 
-C'est pour cela que la [CI](ci-cd.md) lance `curl` avec `--retry-all-errors`. L'option `--retry` seule ne réessaie que certaines erreurs dites transitoires, comme un délai dépassé ou un code 503. Une réponse vide n'en fait pas partie : `curl` s'arrêterait au premier essai et la CI échouerait au hasard. `--retry-all-errors` réessaie quelle que soit l'erreur.
+Par sécurité, la [CI](ci-cd.md) lance aussi `curl` avec `--retry-all-errors`. L'option `--retry` seule ne réessaie que certaines erreurs dites transitoires, comme un délai dépassé ou un code 503. Une réponse vide n'en fait pas partie : `curl` s'arrêterait au premier essai. `--retry-all-errors` réessaie quelle que soit l'erreur.
 
 La première vraie réponse peut aussi être un peu lente : Symfony compile alors son cache `dev`.
 
@@ -352,7 +354,7 @@ La première vraie réponse peut aussi être un peu lente : Symfony compile alor
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| `Empty reply from server` juste après le démarrage | Le serveur démarre encore | Réessayer après quelques secondes |
+| `Empty reply from server` juste après un démarrage sans `--wait` | Le serveur démarre encore | Réessayer après quelques secondes |
 | `port is already allocated` | Le port 8080 est déjà pris | Arrêter l'autre programme |
 | `relation "note" does not exist` sur la page | La migration n'a pas été jouée | `docker compose exec app php bin/console doctrine:migrations:migrate` |
 | `Connection refused` sur le port 5432 avec `php bin/console` | Le port de la base sur votre machine n'est pas 5432 | Utiliser `symfony console`, voir [la fiche 2](formations/02-connexion-et-postgresql.md) |
