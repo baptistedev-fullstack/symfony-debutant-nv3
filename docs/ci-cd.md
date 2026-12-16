@@ -180,7 +180,7 @@ Les explications de Docker se trouvent dans [docker.md](docker.md).
 docker compose up -d --build --wait
 ```
 
-`--wait` ne rend la main que lorsque les services sont prêts : pour `database`, quand son `healthcheck` répond. Sans lui, l'étape suivante lancerait la migration alors que PostgreSQL s'initialise encore, et échouerait au hasard. Le service `app` n'ayant pas de healthcheck, `--wait` le considère prêt dès que son conteneur tourne.
+`--wait` ne rend la main que lorsque les services sont prêts, au sens de leur `healthcheck`. Sans lui, l'étape suivante lancerait la migration alors que PostgreSQL s'initialise encore, et échouerait au hasard. Le service `app` a aussi un healthcheck, hérité de l'image FrankenPHP : voir [docker.md](docker.md#pourquoi-la-page-peut-répondre-vide-au-démarrage).
 
 ### La migration et le schéma
 
@@ -217,7 +217,7 @@ Les options de `curl` :
 | `-s` | Masquer la barre de progression |
 | `-S` | Garder quand même les messages d'erreur |
 
-`--retry-all-errors` est nécessaire parce que le serveur peut renvoyer une réponse vide au démarrage. [docker.md](docker.md#pourquoi-la-page-peut-répondre-vide-au-démarrage) explique pourquoi.
+`--retry-all-errors` est une sécurité : un serveur qui démarre encore peut renvoyer une réponse vide. [docker.md](docker.md#pourquoi-la-page-peut-répondre-vide-au-démarrage) explique pourquoi.
 
 ### Pourquoi `body=$(curl ...)` et pas `curl ... | grep`
 
