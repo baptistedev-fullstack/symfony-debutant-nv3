@@ -69,10 +69,10 @@ Sa configuration par défaut suffit : l'image contient `/etc/frankenphp/Caddyfil
 Fichier : [Dockerfile](../Dockerfile). Il ne décrit que l'image du service `app` : celle de PostgreSQL est téléchargée telle quelle.
 
 ```dockerfile
-FROM dunglas/frankenphp:1.13.5-php8.5.12-trixie
+FROM dunglas/frankenphp:1.14.3-php8.5.14-trixie
 ```
 
-L'image de départ. Le tag précise FrankenPHP 1.13.5, PHP 8.5.12 et Debian 13 `trixie`. Une version exacte évite qu'une reconstruction change PHP sans prévenir. Elle garantit aussi le minimum de 8.5.12, voir [versions.md](versions.md).
+L'image de départ. Le tag précise FrankenPHP 1.14.3, PHP 8.5.14 et Debian 13 `trixie`. Une version exacte évite qu'une reconstruction change PHP sans prévenir. Elle garantit aussi le minimum de 8.5.12, voir [versions.md](versions.md).
 
 ```dockerfile
 RUN install-php-extensions @composer intl zip pdo_pgsql

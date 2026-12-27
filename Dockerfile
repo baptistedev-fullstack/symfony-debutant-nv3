@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1.13.5-php8.5.12-trixie
+FROM dunglas/frankenphp:1.14.3-php8.5.14-trixie
 
 RUN install-php-extensions @composer intl zip pdo_pgsql
 
